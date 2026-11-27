@@ -32,7 +32,7 @@ def grid(M, N):
     return S, T / N
 
 
-def tridiag_coeffs(S, dt):
+def tridiag_coeffs(S):
     """Coefficients of the spatial operator L V = 0.5 s^2 S^2 V_SS + r S V_S - r V on interior nodes."""
     i = np.arange(1, len(S) - 1)
     a = 0.5 * sigma**2 * i**2 - 0.5 * r * i      # coefficient of V_{i-1}
@@ -44,7 +44,7 @@ def tridiag_coeffs(S, dt):
 def european_call(M, N, scheme):
     S, dt = grid(M, N)
     V = np.maximum(S - K, 0.0)
-    a, b, c = tridiag_coeffs(S, dt)
+    a, b, c = tridiag_coeffs(S)
     for n in range(N):
         tau = (n + 1) * dt                       # time to maturity after this step
         up_new = Smax - K * exp(-r * tau)
@@ -75,15 +75,15 @@ def american_put(M, N, omega=1.3, tol=1e-9):
     S, dt = grid(M, N)
     payoff = np.maximum(K - S, 0.0)
     V = payoff.copy()
-    a, b, c = tridiag_coeffs(S, dt)
+    a, b, c = tridiag_coeffs(S)
     th = 0.5
     for n in range(N):
         rhs = V[1:-1] + (1 - th) * dt * (a * V[:-2] + b * V[1:-1] + c * V[2:])
         Vn = V.copy()
         Vn[0] = K                                 # deep in the money: exercise immediately
         Vn[-1] = 0.0
-        rhs[0] += th * dt * a[0] * Vn[0]
-        for _ in range(10000):                    # projected SOR
+        # projected SOR; the boundary values Vn[0] and Vn[-1] enter through lo and hi
+        for _ in range(10000):
             err = 0.0
             for j in range(1, M):
                 k = j - 1
@@ -141,7 +141,7 @@ for N in (100, 200, 400, 2000):
 OUT["explicit_stability"] = stab
 
 # ---------------------------------------------------------------- American put
-Mp, Np = 200, 200
+Mp, Np = 400, 400
 S, Vp = american_put(Mp, Np)
 OUT["american_put"] = {"pde": price_at(S, Vp, S0), "binomial_2000": binomial_american_put(2000)}
 
