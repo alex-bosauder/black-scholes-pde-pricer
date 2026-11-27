@@ -1,6 +1,6 @@
 # Black-Scholes PDE Pricer
 
-A finite-difference solver for the Black-Scholes equation, written alongside my BSc in Financial Mathematics at the University of Surrey after the Numerical and Computational Methods and Ordinary Differential Equations modules. It is not coursework. I used AI to guide code. I ran it, checked the output against known results and went through it line by line, so I can explain every part.
+A finite-difference solver for the Black-Scholes equation, written alongside my BSc in Financial Mathematics at the University of Surrey after the Numerical and Computational Methods and Ordinary Differential Equations modules. It is not coursework. I used AI to help guide/correct the code. I've run it, checked the output against known results and went through it line by line, so I can explain every part.
 
 I wanted to see the numerical analysis happen on a problem I know the answer to. The parameters are K = 100, r = 3%, sigma = 20% and T = 1.
 
